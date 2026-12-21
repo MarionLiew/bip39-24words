@@ -84,4 +84,10 @@ echo "w1 w2 w3" | ./.venv/bin/python generate24.py
 
 ## License
 
-MIT
+MIT-NC（MIT + 非商业限制）。见 [LICENSE](LICENSE)。
+
+- 个人使用、学习、研究、非营利的内部工具：随便用、可改、可分发。
+- 任何商业用途（含把它放进付费产品或服务、作为商业交付物的一部分）需要单独授权。
+- 诚实提示：**MIT-NC 不是 OSI 认可的开源许可**，非商业条款歧视使用领域，所以它严格意义上属于
+  "source-available" 而非 "open source"。若你想要的是标准 MIT，把 `LICENSE` 换回 MIT 文本即可，
+  代码本身与 MIT 完全兼容。
