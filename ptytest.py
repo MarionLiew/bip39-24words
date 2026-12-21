@@ -55,6 +55,15 @@ class Tests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(re.findall(rb'^ *\d+\. ', data, re.M)), 24)
 
+    def test_addresses_shown(self):
+        code, data = self.run_cli(b"", )
+        self.assertEqual(code, 0)
+        self.assertIn("地址核对".encode(), data)
+        for path in (b"m/44'/0'/0'/0/0", b"m/49'/0'/0'/0/0", b"m/84'/0'/0'/0/0", b"m/86'/0'/0'/0/0", b"m/44'/60'/0'/0/0"):
+            self.assertIn(path, data)
+        self.assertIn(b"bc1q", data)
+        self.assertIn(b"0x", data)
+
     def test_invalid(self):
         code, data = self.run_cli(b'notaword')
         self.assertEqual(code, 2)

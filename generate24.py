@@ -13,6 +13,8 @@ import sys
 
 from mnemonic import Mnemonic
 
+from addresses import derive_addresses
+
 TOTAL_BITS = 256                  # 24 词 * 11 bits = 264 = 256 熵 + 8 校验和
 MAX_WORDS = TOTAL_BITS // 11      # 23：再多就没有随机位可补了
 
@@ -88,6 +90,10 @@ def main() -> int:
     for idx, word in enumerate(words24, 1):
         shown = "[自选词已隐藏]" if idx <= len(w_self) else word
         print(f"{idx:2d}. {shown}")
+    print("\n地址核对（passphrase 留空，账户 0，首个收款地址）")
+    for name, kind, path, address in derive_addresses(mnemonic_24):
+        print(f"  {name:<12} {kind:<8} {path:<18} {address}")
+    print("导入钱包后对照对应标准那一行的地址；钱包默认路径不同的，用路径列比对。")
     print("请按顺序离线备份并核对全部 24 词。")
     if sys.platform == "darwin":
         print("若用的是 macOS 自带的「终端」：核对后按 ⌘K 清除滚动记录，再按 ⌘W 关闭当前标签页。")
