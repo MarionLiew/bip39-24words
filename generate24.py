@@ -88,7 +88,11 @@ def main() -> int:
     for idx, word in enumerate(words24, 1):
         mark = "*" if idx <= len(w_self) else " "
         print(f"{mark}{idx:2d}. {word}")
-    print("请按顺序离线备份。终端可能保留明文，clear 不保证清除记录。")
+    print("请按顺序离线备份并核对全部 24 词。")
+    if sys.platform == "darwin":
+        print("若用的是 macOS 自带的「终端」：核对后按 ⌘K 清除滚动记录，再按 ⌘W 关闭当前标签页。")
+    else:
+        print("核对后，使用终端的「清除滚动记录」功能，再关闭当前标签页。")
     return 0
 
 
