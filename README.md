@@ -84,10 +84,22 @@ echo "w1 w2 w3" | ./.venv/bin/python generate24.py
 
 ## License
 
-MIT-NC（MIT + 非商业限制）。见 [LICENSE](LICENSE)。
+MIT，见 [LICENSE](LICENSE)。
 
-- 个人使用、学习、研究、非营利的内部工具：随便用、可改、可分发。
-- 任何商业用途（含把它放进付费产品或服务、作为商业交付物的一部分）需要单独授权。
-- 诚实提示：**MIT-NC 不是 OSI 认可的开源许可**，非商业条款歧视使用领域，所以它严格意义上属于
-  "source-available" 而非 "open source"。若你想要的是标准 MIT，把 `LICENSE` 换回 MIT 文本即可，
-  代码本身与 MIT 完全兼容。
+## NoClaude
+
+仓库根目录带 [`robots.txt`](robots.txt)，用 [noclaude-cli](https://github.com/MunibAhmad-dev/noclaude) 生成：
+
+```bash
+npx -y noclaude-cli init --all
+```
+
+对 ClaudeBot / Claude-SearchBot / Claude-User、GPTBot / OAI-SearchBot / ChatGPT-User、
+Google-Extended、CCBot 全部 `Disallow: /`。
+
+两点必须说清（不是免责声明，是技术事实）：
+
+- `robots.txt` 是**自愿协议，不是访问控制**。守规矩的爬虫会读，不守规矩的不会被拦住。
+- 仓库根目录的 `robots.txt` 只有在被当作网站根提供服务时才生效（比如开 GitHub Pages）。
+  单纯 clone/浏览 GitHub 仓库页时它不起作用 —— 那是 GitHub 自己的访问策略，不归本仓库管。
+  真正想让规则生效，把它放到你的站点根目录，或者用 `crawlee`/Cloudflare 之类的技术手段挡。

@@ -1,4 +1,4 @@
-MIT Non-Commercial License (MIT-NC)
+MIT License
 
 Copyright (c) 2026 MarionLiew
 
@@ -9,37 +9,13 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-1. NON-COMMERCIAL USE ONLY
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-   The rights granted above may be exercised only for non-commercial purposes.
-   "Commercial purposes" means any use that is intended for or directed toward
-   commercial advantage or monetary compensation, including but not limited to
-   incorporating the Software into a paid product or service, or providing it
-   as part of a commercial offering.
-
-   Commercial use of the Software requires a separate written license from the
-   copyright holder. Contact the copyright holder to obtain one.
-
-2. NOTICE
-
-   The above copyright notice, this list of conditions and the following
-   disclaimer shall be included in all copies or substantial portions of the
-   Software.
-
-3. NO WARRANTY
-
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-   SOFTWARE.
-
-NOTE FOR USERS
-
-This is the MIT license with a non-commercial restriction added. It is a
-"source-available" license: it is NOT OSI-approved and is NOT an open source
-license in the OSI/FSF sense, because the non-commercial clause discriminates
-against a field of use. If you need an OSI-approved permissive license, use MIT
-or Apache-2.0 instead.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
