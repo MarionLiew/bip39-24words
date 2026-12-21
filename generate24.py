@@ -26,7 +26,7 @@ def parse_words(text):
 def read_words(force_random):
     if force_random:
         return []
-    prompt = f"输入自选词（0~{MAX_WORDS} 个；留空全随机；输入不回显）: "
+    prompt = f"输入自选词（0~{MAX_WORDS} 个，用空格或中英文逗号分隔；输入不回显；直接回车则全随机）: "
     with warnings.catch_warnings():
         warnings.simplefilter("error", getpass.GetPassWarning)
         return parse_words(getpass.getpass(prompt).lower())
