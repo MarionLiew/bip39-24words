@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$HOME/bip39-24words/.venv/bin/python" "$HOME/bip39-24words/generate24.py" "$@"
