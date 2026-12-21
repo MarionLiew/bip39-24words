@@ -45,14 +45,15 @@ class Tests(unittest.TestCase):
         code, data = self.run_cli(b'legal winner thank', confirm=True)
         words = re.findall(rb'^\*?\s*\d+\. (\w+)', data, re.M)
         self.assertEqual(code, 0)
-        self.assertEqual(len(words), 24)
-        self.assertTrue(words[:3] == [b'legal', b'winner', b'thank'])
+        self.assertEqual(len(words), 21)
+        self.assertEqual(data.count("[自选词已隐藏]".encode()), 3)
+        self.assertFalse(re.search(rb"^\s*[123]\. \w+", data, re.M))
         self.assertFalse(b'legal winner thank' in data)
 
     def test_blank(self):
         code, data = self.run_cli(b'')
         self.assertEqual(code, 0)
-        self.assertEqual(len(re.findall(rb'^ +\d+\. ', data, re.M)), 24)
+        self.assertEqual(len(re.findall(rb'^ *\d+\. ', data, re.M)), 24)
 
     def test_invalid(self):
         code, data = self.run_cli(b'notaword')

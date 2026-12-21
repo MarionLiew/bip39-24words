@@ -84,10 +84,10 @@ def main() -> int:
     bits_all = "".join(f"{wordlist.index(w):011b}" for w in words24)
     assert len(bits_all) == 264 and bits_all[:len(bits_head)] == bits_head
 
-    print("\n完整 24 词助记词（* 为自选词）")
+    print("\n24 词助记词（自选词不显示）" if w_self else "\n完整 24 词助记词")
     for idx, word in enumerate(words24, 1):
-        mark = "*" if idx <= len(w_self) else " "
-        print(f"{mark}{idx:2d}. {word}")
+        shown = "[自选词已隐藏]" if idx <= len(w_self) else word
+        print(f"{idx:2d}. {shown}")
     print("请按顺序离线备份并核对全部 24 词。")
     if sys.platform == "darwin":
         print("若用的是 macOS 自带的「终端」：核对后按 ⌘K 清除滚动记录，再按 ⌘W 关闭当前标签页。")
