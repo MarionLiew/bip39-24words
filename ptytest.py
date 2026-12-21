@@ -55,14 +55,14 @@ class Tests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(re.findall(rb'^ *\d+\. ', data, re.M)), 24)
 
-    def test_addresses_shown(self):
-        code, data = self.run_cli(b"", )
+    def test_evm_address_shown_short(self):
+        code, data = self.run_cli(b"")
         self.assertEqual(code, 0)
-        self.assertIn("地址核对".encode(), data)
-        for path in (b"m/44'/0'/0'/0/0", b"m/49'/0'/0'/0/0", b"m/84'/0'/0'/0/0", b"m/86'/0'/0'/0/0", b"m/44'/60'/0'/0/0"):
-            self.assertIn(path, data)
-        self.assertIn(b"bc1q", data)
-        self.assertIn(b"0x", data)
+        line = [ln for ln in data.decode().splitlines() if "OKX Wallet" in ln][0]
+        shown = line.split("：")[-1].strip()
+        self.assertRegex(shown, r"^0x[0-9a-fA-F]{4}\.\.\.[0-9a-fA-F]{4}$")
+        self.assertNotIn(b"bc1q", data)
+        self.assertEqual(data.count(b"0x"), 1)
 
     def test_invalid(self):
         code, data = self.run_cli(b'notaword')
