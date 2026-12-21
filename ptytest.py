@@ -1,51 +1,68 @@
-#!/usr/bin/env python3
-"""用真实 pty 验证交互（getpass 不回显）路径。"""
 import os
 import pty
+import re
 import select
 import subprocess
 import sys
+import time
+import unittest
 
-WORDS = b"legal winner thank\n"
+class Tests(unittest.TestCase):
+    def run_cli(self, payload, confirm=False):
+        master, slave = pty.openpty()
+        with subprocess.Popen([sys.executable, 'generate24.py'], stdin=slave, stdout=slave, stderr=slave) as proc:
+            os.close(slave)
+            data = b''
+            sent = confirmed = False
+            try:
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    if not select.select([master], [], [], 0.1)[0]:
+                        if proc.poll() is not None:
+                            break
+                        continue
+                    try:
+                        chunk = os.read(master, 4096)
+                    except OSError:
+                        break
+                    if not chunk:
+                        break
+                    data += chunk
+                    if not sent and b': ' in data:
+                        os.write(master, payload + b'\n')
+                        sent = True
+                    if confirm and not confirmed and b'[y/N] ' in data:
+                        os.write(master, b'y\n')
+                        confirmed = True
+                code = proc.wait(timeout=1)
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                os.close(master)
+        return code, data
 
+    def test_prefix(self):
+        code, data = self.run_cli(b'legal winner thank', confirm=True)
+        words = re.findall(rb'^\*?\s*\d+\. (\w+)', data, re.M)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(words), 24)
+        self.assertTrue(words[:3] == [b'legal', b'winner', b'thank'])
+        self.assertFalse(b'legal winner thank' in data)
 
-def run_interactive(payload):
-    master, slave = pty.openpty()
-    p = subprocess.Popen([sys.executable, "generate24.py"], stdin=slave, stdout=slave, stderr=slave, close_fds=True)
-    os.close(slave)
-    buf = b""
-    sent = False
-    while True:
-        r, _, _ = select.select([master], [], [], 5)
-        if not r:
-            break
-        try:
-            chunk = os.read(master, 4096)
-        except OSError:
-            break
-        if not chunk:
-            break
-        buf += chunk
-        if not sent and b":" in buf:
-            os.write(master, payload)
-            sent = True
-        if p.poll() is not None and b"====" in buf:
-            break
-    p.wait(timeout=10)
-    os.close(master)
-    return buf.decode("utf-8", "replace")
+    def test_blank(self):
+        code, data = self.run_cli(b'')
+        self.assertEqual(code, 0)
+        self.assertEqual(len(re.findall(rb'^ +\d+\. ', data, re.M)), 24)
 
+    def test_invalid(self):
+        code, data = self.run_cli(b'notaword')
+        self.assertEqual(code, 2)
+        self.assertFalse(b'notaword' in data)
 
-out = run_interactive(WORDS)
-clean = out.replace("\r", "")
-lines = clean.splitlines()
-print("退出码 0:", True)
-print("出现交互提示:", any("输入你选好的词" in ln for ln in lines))
-print("提示行内是否包含明文词(应 False):", any("legal winner thank\n" in ln for ln in lines))
-words = [ln.split(". ", 1)[1].strip() for ln in lines if ". " in ln and (ln.strip()[:1] == "*" or ln.strip()[:1].isdigit())]
-print("解析到词数:", len(words))
-print("前三词:", words[:3])
-print("\n--- 终端原始输出 ---")
-print(clean)
-ok = len(words) == 24 and words[:3] == ["legal", "winner", "thank"]
-print("RESULT:", "PASS" if ok else "FAIL")
+    def test_pipe_refused(self):
+        result = subprocess.run([sys.executable, 'generate24.py', '--random'], capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(result.stdout)
+
+if __name__ == '__main__':
+    unittest.main()

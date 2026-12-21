@@ -3,16 +3,11 @@
 
 前 N 个词占 11N bits，余下 256-11N bits 由 secrets 补足，末词含 SHA-256 校验和。
 
-用法：
-  交互输入（不回显）      python generate24.py
-  管道                    echo "w1 w2 ... wN" | python generate24.py
-  命令行（会进 shell 历史） python generate24.py --words w1 w2 ...
-  全随机（0 个词）        python generate24.py --random
-  --out PATH              结果写入 0600 文件，而不是打印
+用法：交互输入，回车留空即全随机；--random 跳过输入。
 """
 import argparse
 import getpass
-import os
+import warnings
 import secrets
 import sys
 
@@ -28,15 +23,13 @@ def parse_words(text):
     return [w for w in text.split() if w]
 
 
-def read_words(cleaned, force_random):
+def read_words(force_random):
     if force_random:
         return []
-    if cleaned is not None:
-        return parse_words(" ".join(cleaned))
-    if sys.stdin.isatty():
-        prompt = f"输入你选好的词（0~{MAX_WORDS} 个，空格分隔；直接回车=全部随机生成，输入不回显）: "
-        return parse_words(getpass.getpass(prompt))
-    return parse_words(sys.stdin.read())
+    prompt = f"输入自选词（0~{MAX_WORDS} 个；留空全随机；输入不回显）: "
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", getpass.GetPassWarning)
+        return parse_words(getpass.getpass(prompt).lower())
 
 
 def build(w_self, wordlist):
@@ -50,23 +43,34 @@ def build(w_self, wordlist):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--words", nargs="*", help=f"0~{MAX_WORDS} 个词（会留在 shell 历史，不推荐）")
-    ap.add_argument("--random", action="store_true", help="不输入任何词，全随机 24 词")
-    ap.add_argument("--out", help="写入该文件（权限 600）而不是打印")
+    ap.add_argument("--random", action="store_true", help="跳过输入，全随机生成")
     args = ap.parse_args()
+    if not all(stream.isatty() for stream in (sys.stdin, sys.stdout, sys.stderr)):
+        ap.error("请在本机交互终端运行，不支持管道或重定向")
 
     m = Mnemonic("english")
     wordlist = m.wordlist
 
-    w_self = read_words(args.words, args.random)
+    try:
+        w_self = read_words(args.random)
+    except (getpass.GetPassWarning, EOFError, OSError, KeyboardInterrupt):
+        print("无法安全读取输入或已取消，未生成助记词。", file=sys.stderr)
+        return 2
 
     if len(w_self) > MAX_WORDS:
         print(f"最多只能输入 {MAX_WORDS} 个词（253 bits，余下不足 1 词），当前 {len(w_self)} 个", file=sys.stderr)
         return 2
-    bad = [w for w in w_self if w not in wordlist]
+    bad = [str(i) for i, w in enumerate(w_self, 1) if w not in wordlist]
     if bad:
-        print(f'单词 {", ".join(repr(b) for b in bad)} 不在 BIP-39 标准词库中，请核对拼写', file=sys.stderr)
+        print(f"第 {', '.join(bad)} 个词不在 BIP-39 英文词库中", file=sys.stderr)
         return 2
+    if w_self:
+        print(f"自选 {len(w_self)} 个词；系统将补入 {TOTAL_BITS - 11 * len(w_self)} 个随机比特。自选词不计入这项随机量。", file=sys.stderr)
+        try:
+            if input("确认生成并在当前终端显示？[y/N] ").strip().lower() != "y":
+                return 1
+        except (EOFError, KeyboardInterrupt):
+            return 1
 
     entropy, bits_head, bits_tail = build(w_self, wordlist)
     mnemonic_24 = m.to_mnemonic(entropy)
@@ -80,22 +84,11 @@ def main() -> int:
     bits_all = "".join(f"{wordlist.index(w):011b}" for w in words24)
     assert len(bits_all) == 264 and bits_all[:len(bits_head)] == bits_head
 
-    r = len(bits_tail)
-    if args.out:
-        path = os.path.abspath(os.path.expanduser(args.out))
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w") as f:
-            f.write(" ".join(words24) + "\n")
-        os.chmod(path, 0o600)
-        print(f"已写入 {path}（权限 600）｜自选 {len(w_self)} 词 + {r} bits 随机熵")
-    else:
-        print(f"\n======== 完整 24 词（自选 {len(w_self)} 词 + {r} bits 随机）========")
-        for idx, word in enumerate(words24, 1):
-            mark = "*" if idx <= len(w_self) else " "
-            print(f"{mark}{idx:2d}. {word}")
-        print("=" * 50)
-        print(f"随机熵 {r} bits（被猜下限 2^{r}）；* = 你自选的词，其余为机密随机补足。")
-        print("终端 scrollback 留明文：抄纸后 clear，别截图。")
+    print("\n完整 24 词助记词（* 为自选词）")
+    for idx, word in enumerate(words24, 1):
+        mark = "*" if idx <= len(w_self) else " "
+        print(f"{mark}{idx:2d}. {word}")
+    print("请按顺序离线备份。终端可能保留明文，clear 不保证清除记录。")
     return 0
 
 

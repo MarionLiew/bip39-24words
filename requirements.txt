@@ -1,1 +1,1 @@
-mnemonic>=0.21
+mnemonic==0.21 --hash=sha256:72dc9de16ec5ef47287237b9b6943da11647a03fe7cf1f139fc3d7c4a7439288
